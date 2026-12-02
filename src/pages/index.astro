@@ -4,6 +4,7 @@ import PostList from '../components/PostList.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import nullIcon from '../assets/apps/null.png';
 import monoIcon from '../assets/apps/mono.png';
+import regentIcon from '../assets/apps/regent.png';
 import { getPosts } from '../utils/posts';
 
 const posts = (await getPosts()).slice(0, 4);
@@ -23,13 +24,14 @@ const posts = (await getPosts()).slice(0, 4);
 		<h2 class="mb-2.5">Now</h2>
 		<ul class="dots space-y-[7px]">
 			<li>Leading engineering, product and design at <a href="https://tarfin.com" target="_blank" rel="noopener noreferrer">Tarfin</a>, since 2016</li>
-			<li>Building <a href="https://nullsql.com" target="_blank" rel="noopener noreferrer">Null</a> and <a href="https://mono.c4n.dev" target="_blank" rel="noopener noreferrer">Mono</a></li>
+			<li>Building <a href="https://nullsql.com" target="_blank" rel="noopener noreferrer">Null</a> and <a href="https://mono.c4n.dev" target="_blank" rel="noopener noreferrer">Mono</a>, and <a href="https://regent.c4n.dev" target="_blank" rel="noopener noreferrer">Regent</a></li>
 		</ul>
 	</section>
 
 	<section class="mt-10">
 		<h2 class="mb-4">Products</h2>
-		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+		<!-- From 768px up the three cards sit in one row, breaking out of the narrow text column. -->
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:grid-cols-3 md:relative md:left-1/2 md:-translate-x-1/2 md:w-[min(46rem,calc(100vw-3rem))]">
 			<ProjectCard
 				name="Null"
 				href="https://nullsql.com"
@@ -48,6 +50,15 @@ const posts = (await getPosts()).slice(0, 4);
 				motto="Write it down. Let it go."
 				description="Your tasks and notes, kept safe and simple."
 				accent="#ff4f00"
+			/>
+			<ProjectCard
+				name="Regent"
+				href="https://regent.c4n.dev"
+				icon={regentIcon}
+				platform="macOS"
+				motto="Disposable machines for your agents."
+				description="Linux and macOS machines on your Mac, made and thrown away in seconds."
+				accent="#7a5cf0"
 			/>
 		</div>
 	</section>
