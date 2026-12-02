@@ -433,6 +433,126 @@
     color: var(--shiki-dark) !important;
   }
 
+  /* Screenshots and recordings span the column with a soft frame. */
+  .prose img:not(.cta-icon),
+  .prose video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--card-rule);
+  }
+
+  /* Call to action at the end of a post, in the product's accent colour. */
+  .prose .cta {
+    --accent: #7a5cf0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 36px 0;
+    padding: 20px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--card-rule));
+    border-radius: 14px;
+    background: var(--card);
+  }
+
+  .prose .cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%);
+  }
+
+  .prose .cta > * {
+    margin: 0;
+  }
+
+  .cta-icon {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 18px -8px color-mix(in srgb, var(--accent) 70%, rgb(0 0 0 / .3));
+  }
+
+  .cta-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .prose .cta-title {
+    margin: 0;
+    color: var(--link);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .prose .cta-text {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .cta-button {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff !important;
+    font-size: 13.5px;
+    font-weight: 550 !important;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px -8px var(--accent);
+    transition: transform .2s, box-shadow .2s, filter .2s;
+  }
+
+  .cta-button:hover {
+    text-decoration: none;
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 22px -8px var(--accent);
+  }
+
+  .cta-button span {
+    transition: transform .2s;
+  }
+
+  .cta-button:hover span {
+    transform: translateX(2px);
+  }
+
+  @media (max-width: 639px) {
+    .prose .cta {
+      flex-wrap: wrap;
+    }
+
+    .cta-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta-button,
+    .cta-button span {
+      transition: none;
+    }
+
+    .cta-button:hover,
+    .cta-button:hover span {
+      transform: none;
+    }
+  }
+
   .prose hr {
     border: 0;
     margin-block: 32px;
