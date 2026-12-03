@@ -21,8 +21,8 @@ Here's the whole loop: create a Linux machine with a desktop and Claude Code ins
 ```bash
 regent create hello --desktop     # a short wizard asks the rest
 scp -r hello regent-hello:~       # any project folder on your Mac
-ssh -f regent-hello 'cd hello && python3 -m http.server 3000'
-regent screen hello run -- chromium http://localhost:3000
+regent ssh hello --detach -- 'cd hello && python3 -m http.server 3000'
+regent open hello 3000            # in the machine's own browser
 ```
 
 Prefer your own browser? `regent forward hello 3000` puts it on `localhost:3000` on your Mac, and `regent desktop hello` opens the machine's whole screen in a tab. The first machine of a kind takes a few minutes while Regent builds its image. After that, a new one is ready in seconds.
