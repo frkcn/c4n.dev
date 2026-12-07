@@ -327,6 +327,157 @@
     }
   }
 
+  /* Open source: one quiet card, a row per repository. The name is set in
+     mono like a path; language, licence and stars sit underneath. */
+  .oss-list {
+    border: 1px solid var(--card-rule);
+    border-radius: 14px;
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .oss-list > li + li {
+    border-top: 1px dashed var(--card-rule);
+  }
+
+  .oss-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title go"
+      "desc desc"
+      "meta meta";
+    align-items: center;
+    padding: 14px 16px 13px;
+    color: var(--ink);
+    font-weight: 400;
+    transition: background-color .2s;
+  }
+
+  .oss-item:hover {
+    text-decoration: none;
+    background: color-mix(in srgb, var(--chip) 55%, transparent);
+  }
+
+  .oss-item:focus-visible {
+    outline-offset: -2px;
+    border-radius: 14px;
+  }
+
+  .oss-title {
+    grid-area: title;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .oss-owner {
+    color: var(--muted);
+  }
+
+  .oss-name {
+    color: var(--link);
+    font-weight: 500;
+  }
+
+  .oss-item:hover .oss-name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--muted);
+  }
+
+  .oss-go {
+    grid-area: go;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-left: 12px;
+    border: 1px solid var(--card-rule);
+    border-radius: 999px;
+    color: var(--muted);
+    transition: background-color .2s, border-color .2s, color .2s;
+  }
+
+  .oss-go svg {
+    transition: transform .2s;
+  }
+
+  .oss-item:hover .oss-go {
+    background: var(--link);
+    border-color: var(--link);
+    color: var(--paper);
+  }
+
+  .oss-item:hover .oss-go svg {
+    transform: translate(1px, -1px);
+  }
+
+  .oss-description {
+    grid-area: desc;
+    margin-top: 3px;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .oss-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    margin-top: 8px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .oss-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .oss-lang {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--lang);
+  }
+
+  @media (max-width: 639px) {
+    .oss-list {
+      border-radius: 12px;
+    }
+
+    .oss-item {
+      padding: 12px 14px 11px;
+    }
+
+    .oss-item:focus-visible {
+      border-radius: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .oss-item,
+    .oss-go,
+    .oss-go svg {
+      transition: none;
+    }
+
+    .oss-item:hover .oss-go svg {
+      transform: none;
+    }
+  }
+
   .kbd {
     display: inline-block;
     padding: 1px 6px;
