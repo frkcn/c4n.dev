@@ -1,0 +1,61 @@
+---
+// The theme switch: the sun by day, the moon and two stars by night, each over
+// its own light on the water. Switching sets one below an unseen waterline and
+// raises the other while the page fades between themes.
+---
+
+<button
+  type="button"
+  class="theme-scene"
+  data-theme-toggle
+  data-key="T"
+  aria-keyshortcuts="T"
+  aria-label="Dark theme"
+  aria-pressed="false"
+>
+  <span class="theme-scene-sky" aria-hidden="true">
+    <span class="theme-sun"></span>
+    <span class="theme-moon"></span>
+    <span class="theme-star"></span>
+    <span class="theme-star"></span>
+  </span>
+  <span class="theme-glint theme-glint-sun" aria-hidden="true"></span>
+  <span class="theme-glint theme-glint-moon" aria-hidden="true"></span>
+</button>
+
+<script>
+  // Follows the system until the visitor picks the other theme. The inline
+  // script in Layout.astro resolves the theme the same way before first paint.
+  const root = document.documentElement;
+  const toggle = document.querySelector("[data-theme-toggle]")!;
+  const system = matchMedia("(prefers-color-scheme: dark)");
+
+  const paint = (dark: boolean) => {
+    root.classList.toggle("dark", dark);
+    toggle.setAttribute("aria-pressed", String(dark));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121212" : "#fdfdfc");
+  };
+
+  // The page cross-fades; the switch is lifted out and animates live on top.
+  const show = (dark: boolean) => {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) paint(dark);
+    else document.startViewTransition(() => paint(dark));
+  };
+
+  paint(root.classList.contains("dark"));
+
+  toggle.addEventListener("click", () => {
+    const dark = !root.classList.contains("dark");
+    // Only a choice that differs from the system is worth remembering.
+    if (dark === system.matches) localStorage.removeItem("theme");
+    else localStorage.setItem("theme", dark ? "dark" : "light");
+    show(dark);
+  });
+
+  system.addEventListener("change", () => {
+    const saved = localStorage.getItem("theme");
+    if (saved && saved !== (system.matches ? "dark" : "light")) return;
+    localStorage.removeItem("theme");
+    show(system.matches);
+  });
+</script>

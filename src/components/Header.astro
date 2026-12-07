@@ -1,6 +1,6 @@
 ---
 import HeaderItem from './HeaderItem.astro';
-import Theme from './Theme';
+import ThemeToggle from './ThemeToggle.astro';
 
 const headerItems = [
   { name: "About", path: "/about" },
@@ -14,6 +14,6 @@ const headerItems = [
     {headerItems.map((item) => (
       <HeaderItem name={item.name} path={item.path} />
     ))}
-    <Theme client:load />
+    <ThemeToggle />
   </nav>
 </header>
