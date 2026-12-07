@@ -6,32 +6,76 @@ const experience = [
 		years: "2016–now",
 		company: "Tarfin",
 		link: "https://tarfin.com",
-		role: "Founding engineer & CTO",
+		role: "Founding Engineer & CTO · Istanbul, Turkey",
+		summary: "Tarfin is an ML-powered digital platform that provides farmers with access to high-quality farm inputs with competitive credit terms.",
 		highlights: [
-			"Brought ML credit scoring into production with the data science team",
-			"Integrated with major banks for real-time underwriting and payment automation",
-			"Built the in-house payment gateway for collections and virtual POS",
-			"Launched Tarfin Mobile for retailers and farmers",
-			"Led AI R&D: virtual call center agents, document, photo and signature similarity",
+			"Built and scaled Tarfin's technology organization from inception, leading engineering, product, and design teams across multiple geographies.",
+			"Defined and executed the technical vision, evolving Tarfin from prototype to a multi-country, ML-powered financial platform.",
+			"Oversaw the full software lifecycle and architecture, driving initiatives in scalability, reliability, and developer productivity.",
+			"Shaped Tarfin's ML and data strategy, working closely with data science teams to bring machine-learning credit scoring into production.",
+			"Forged integrations with major banks and financing institutions to enable real-time underwriting and payment automation.",
+			"Launched and scaled Tarfin Mobile, a cross-platform app powering retailer and farmer engagement.",
+			"Designed and implemented Tarfin's in-house payment gateway for collections and virtual POS operations.",
+			"Directed cloud infrastructure, DevOps, and security programs on AWS and Azure to meet fintech-grade compliance and uptime standards.",
+			"Led internal R&D initiatives exploring AI applications across operations, including prototypes for virtual call center agents and AI systems for document, photo, and signature similarity detection.",
+		],
+		stack: "PHP (Laravel, Livewire), JavaScript (Vue.js, TypeScript, Nuxt), CSS (Tailwind CSS), MySQL (RDS), Redis, AWS, Firebase, Azure AI, GitHub Actions, GitLab",
+	},
+	{
+		years: "2026–now",
+		company: "Null",
+		link: "https://nullsql.com",
+		role: "Creator & Engineer",
+		summary: "Null is a native macOS SQL client for MySQL, PostgreSQL, SQLite and Cloudflare D1 with a schema-aware AI assistant, now in private beta.",
+		highlights: [
+			"Designed and built the product end to end: connections (SSH tunnels, TLS, Keychain-stored secrets), query editor, data grid, table designer, import/export and AI assistant.",
+			"Built a schema-aware AI assistant with user-controlled context (@-mentioned tables, rows attached from the grid) that answers questions in plain language, writes queries and draws charts.",
+			"Implemented human-in-the-loop execution: every AI-proposed query waits for explicit approval before it runs.",
+			"Built a per-connection safe mode that gates writes and schema changes for people and AI alike, requiring a password or Touch ID on production.",
+			"Added AI error recovery (Fix with AI) and SQL review (/explain) that explain failing queries, flag risks and suggest corrections.",
+			"Maintain a regression set of real prompts with expected SQL, rerun on every prompt, context or model change.",
 		],
 	},
 	{
 		years: "2014–2016",
-		company: "Advelvet",
-		role: "Software engineer",
-		summary: "An ML-powered ad decision engine for Google AdX publishers.",
+		company: "Advelvet (Angelfish)",
+		role: "Software Engineer · Istanbul, Turkey",
+		summary: "Advelvet provides AI-based ad-revenue maximization for Google AdX publishers.",
+		highlights: [
+			"Developed an ML-powered ads decision engine.",
+			"Created a browser-based AdX optimization and update system.",
+			"Built the dashboard for monitoring and configuring ad performance.",
+			"Created and open-sourced an HTML5 video ads plugin for Flowplayer IMA.",
+			"Implemented a cryptographic algorithm for safe data transfer from client to server.",
+		],
+		stack: "PHP (Laravel), Python, JavaScript, CSS, Linux, HTML5, Bitbucket, GitHub",
 	},
 	{
 		years: "2013–2014",
 		company: "Turkish Coal Enterprises",
-		role: "Software engineer",
-		summary: "Electronic document management and strategic plan monitoring.",
+		link: "https://tki.gov.tr",
+		role: "Software Engineer · Ankara, Turkey",
+		summary: "Worked on an electronic document management system.",
+		highlights: [
+			"Developed and maintained electronic document management systems.",
+			"Created the organization's first work health & safety service.",
+			"Developed strategic plan monitoring and evaluation software.",
+		],
+		stack: "C#, .NET, MSSQL, JavaScript, CSS, TortoiseSVN",
 	},
 	{
 		years: "2010–2013",
 		company: "Ondokuz Mayıs University",
-		role: "Software engineer",
-		summary: "Faculty website and CMS; led the Free and Open Source Student Club.",
+		link: "https://omu.edu.tr",
+		role: "Software Engineer · Samsun, Turkey",
+		summary: "Worked on the university's CRM projects.",
+		highlights: [
+			"Created the faculty's website and CMS.",
+			"Developed a CMS for the university's foundation college.",
+			"Built a computer lab, crimped network cables and installed Debian Edu.",
+			"Was part of the founding teams of two university clubs and led the Free and Open Source Student Club.",
+		],
+		stack: "Python, Ruby on Rails, JavaScript, CSS, Debian, GitHub",
 	},
 ];
 
@@ -57,6 +101,11 @@ const elsewhere = [
 			design across several countries. Day to day that means architecture, ML and data, bank
 			integrations, payments, and keeping a fintech's cloud secure and up.
 		</p>
+		<p>
+			In 2026 I started building <a href="https://nullsql.com" target="_blank" rel="noopener noreferrer">Null</a>,
+			a native SQL client for macOS with an AI assistant that knows your schema and never runs a
+			query you haven't approved.
+		</p>
 	</div>
 
 	<section class="mt-10">
@@ -76,6 +125,7 @@ const elsewhere = [
 								{job.highlights.map((item) => <li>{item}</li>)}
 							</ul>
 						)}
+						{job.stack && <p class="mt-1.5 text-xs text-muted">{job.stack}</p>}
 					</div>
 				</div>
 			))}
