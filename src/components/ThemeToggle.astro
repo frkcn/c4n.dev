@@ -1,7 +1,14 @@
 ---
-// The theme switch: the sun by day, the moon and two stars by night, each over
+// The theme switch: the sun by day, the full moon by night, each over
 // its own light on the water. Switching sets one below an unseen waterline and
-// raises the other while the page fades between themes.
+// raises the other while the page fades between themes. The sun and moon are
+// the same prints as over the lake in the footer.
+import { getImage } from "astro:assets";
+import sunPrint from "../assets/footer/sun.png";
+import moonPrint from "../assets/footer/moon.png";
+
+const print = (src: ImageMetadata) => getImage({ src, width: 48, format: "webp", quality: 92 });
+const [sun, moon] = await Promise.all([print(sunPrint), print(moonPrint)]);
 ---
 
 <button
@@ -12,12 +19,11 @@
   aria-keyshortcuts="T"
   aria-label="Dark theme"
   aria-pressed="false"
+  style={`--sun: url("${sun.src}"); --moon: url("${moon.src}")`}
 >
   <span class="theme-scene-sky" aria-hidden="true">
     <span class="theme-sun"></span>
     <span class="theme-moon"></span>
-    <span class="theme-star"></span>
-    <span class="theme-star"></span>
   </span>
   <span class="theme-glint theme-glint-sun" aria-hidden="true"></span>
   <span class="theme-glint theme-glint-moon" aria-hidden="true"></span>

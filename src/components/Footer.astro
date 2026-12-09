@@ -1,6 +1,7 @@
 ---
 import CommandMenu, { type MenuNote } from "./CommandMenu";
 import Time from "./Time";
+import FooterBoat from "./FooterBoat.astro";
 import { formatShortDate } from "../utils/date";
 import { getPosts } from "../utils/posts";
 
@@ -11,7 +12,10 @@ const notes: MenuNote[] = (await getPosts()).map((post) => ({
 }));
 ---
 
-<footer class="flex flex-wrap justify-between items-center gap-4 pt-18 pb-12 text-xs text-muted">
-  <span class="font-mono"><Time client:load /></span>
-  <CommandMenu client:load notes={notes} />
+<footer class="pt-18 pb-12 text-xs text-muted">
+  <div class="flex flex-wrap justify-between items-center gap-4">
+    <span class="font-mono"><Time client:load /></span>
+    <CommandMenu client:load notes={notes} />
+  </div>
+  <FooterBoat />
 </footer>
