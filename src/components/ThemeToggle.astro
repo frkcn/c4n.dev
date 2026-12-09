@@ -39,7 +39,7 @@ const [sun, moon] = await Promise.all([print(sunPrint), print(moonPrint)]);
   const paint = (dark: boolean) => {
     root.classList.toggle("dark", dark);
     toggle.setAttribute("aria-pressed", String(dark));
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121212" : "#fdfdfc");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#121315" : "#f5eedc");
   };
 
   // The page cross-fades; the switch is lifted out and animates live on top.

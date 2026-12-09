@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { PenLine } from 'lucide-react';
 import { formatLongDate } from '../utils/date';
 import { readingTime } from '../utils/posts';
 
@@ -10,15 +11,21 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
+<!-- Each note is one link, the whole row: title, then date and reading time, with a small pen at the end of the title line. -->
 <ul>
   {posts.map((post) => (
-    <li class="mb-[13px] leading-[1.45]">
-      <a href={`/blog/${post.id}`}>{post.data.title}</a>
-      <span class="flex gap-3 mt-[3px] text-[11px] text-muted tabular-nums">
-        <time datetime={post.data.date.toISOString()}>{formatLongDate(post.data.date)}</time>
-        <span>{readingTime(post)} min read</span>
-        {post.data.draft && <span>draft</span>}
-      </span>
+    <li class="mb-[13px]">
+      <a href={`/blog/${post.id}`} class="post-row">
+        <span class="post-title">{post.data.title}</span>
+        <span class="post-pen" aria-hidden="true">
+          <PenLine size={14} strokeWidth={1.75} />
+        </span>
+        <span class="post-meta">
+          <time datetime={post.data.date.toISOString()}>{formatLongDate(post.data.date)}</time>
+          <span>{readingTime(post)} min read</span>
+          {post.data.draft && <span>draft</span>}
+        </span>
+      </a>
     </li>
   ))}
 </ul>

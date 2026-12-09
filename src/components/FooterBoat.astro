@@ -59,6 +59,10 @@ const images = {
 <div class="lake" aria-hidden="true" data-images={JSON.stringify(images)}>
   <canvas class="lake-water"></canvas>
   <canvas class="lake-boat"></canvas>
+  <!-- Over the sun (by day) or the moon (by night): clicking it switches the
+       theme, as the header's sun and moon do. That header button is the one
+       for keyboards and screen readers, so this one is left out of both. -->
+  <button type="button" class="lake-sky" tabindex="-1" data-lake-sky></button>
 </div>
 
 <script>
@@ -67,6 +71,9 @@ const images = {
   // Load the prints only as the footer comes near, so a visitor who never
   // scrolls down doesn't download them.
   const lake = document.querySelector<HTMLElement>(".lake");
+  lake?.querySelector("[data-lake-sky]")?.addEventListener("click", () => {
+    document.querySelector<HTMLButtonElement>("[data-theme-toggle]")?.click();
+  });
   if (lake) {
     const near = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
@@ -134,6 +141,7 @@ const images = {
     // The scene, in CSS pixels.
     const WATERLINE = 56; // where the hull meets the water, from the top of the water
     const SKY = 36; // room above the water for the man, the sun and the moon
+    const SCENE_W = 480; // the scene's own width; wider lakes scale it up whole
     const TUG = 4; // how far the boat drifts forward and back on its rope
     // The hills on the far shore: their print's size, how tall they are
     // drawn, and where their foot meets the water, from its top. They run the
@@ -169,11 +177,16 @@ const images = {
       { height: 24, along: 64, base: 69 },
       { height: 20, along: 120, base: 71, flip: true },
     ].map((c, i) => ({ ...c, phase: i * 1.7 }));
+    // Where the reed bed starts and ends along the jetty, in px from its end.
+    const REED_BED = [
+      Math.min(...REED_CLUMPS.map((c) => c.along)),
+      Math.max(...REED_CLUMPS.map((c) => c.along + (c.height * REEDS.w) / REEDS.h)),
+    ];
 
     const GEESE = {
       frame: { w: 390, h: 422, beak: [4, 194] }, frames: 6, size: 12,
       beat: [0, 2, 3, 4, 5, 4, 3, 2, 1], beatTime: 1.1,
-      y: -24, speed: 11, every: 70, first: 5,
+      tilt: 0.025, speed: 11, every: 70, first: 5,
     };
     const SKY_BODY = { size: 15, x: 0.5, y: -16, set: 2600, rise: 3000, riseAfter: 400, pause: 700 };
     const REACH = 32; // how far down the water its reflection runs
@@ -198,7 +211,7 @@ const images = {
     const DOCK_H = DOCK.h * DS;
     // The man, in his print's pixels: where his front foot stands. He is a little over 44px
     // tall and stands near the jetty's end, looking out over the lake.
-    const MAN = { w: 548, h: 2045, foot: [221, 2035], height: 44, at: 26 };
+    const MAN = { w: 560, h: 2045, foot: [232, 2035], height: 44, at: 26 };
     const MS = MAN.height / 2029;
     const FW = 64, FH = 62; // his layer, his front foot at (FOOT_X, FOOT_Y) in it
     const FOOT_X = 18, FOOT_Y = FH - 4;
@@ -262,11 +275,16 @@ const images = {
       c.drawImage(scaled(image, dw, dh), 0, 0);
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.globalCompositeOperation = "destination-out";
-      const foot = c.createLinearGradient(0, dh - 2 * dpr, 0, dh);
+      // The foot sinks into the water over a few pixels: the night prints
+      // carry a faint haze down to their very bottom row, which against the
+      // black page read as a hard line where the layer ended.
+      const FOOT = 9 * dpr;
+      const foot = c.createLinearGradient(0, dh - FOOT, 0, dh);
       foot.addColorStop(0, "rgb(0 0 0 / 0)");
-      foot.addColorStop(1, "rgb(0 0 0 / .8)");
+      foot.addColorStop(0.5, "rgb(0 0 0 / .3)");
+      foot.addColorStop(1, "rgb(0 0 0 / 1)");
       c.fillStyle = foot;
-      c.fillRect(0, dh - 2 * dpr, dw, 2 * dpr);
+      c.fillRect(0, dh - FOOT, dw, FOOT);
       const sides = c.createLinearGradient(0, 0, dw, 0);
       for (let i = 0; i <= 12; i++) {
         const s = i / 12;
@@ -298,18 +316,42 @@ const images = {
     // their foot, swaying with the water and fading with depth.
     const drawShoreReflection = (t: number) => {
       for (const [l, at, rowsMax, alpha, lean] of [
-        [pine, PINE, 30, 0.2, 0] as const,
-        ...REED_CLUMPS.map((c, i) => [reeds[i], c, c.height * 0.45, 0.16, reedLean(t + c.phase)] as const),
+        ...REED_CLUMPS.map((c, i) => [reeds[i], c, c.height * 0.6, 0.5, reedLean(t + c.phase)] as const),
       ]) {
         const cw = l.canvas.width, ch = l.canvas.height;
         const rows = Math.min(ch, Math.round(rowsMax * dpr));
+        // The clump's foot sinks away into the water over its last few px
+        // (see sharpShore), so the reflection is mirrored about a line that
+        // far up, starts under that fading foot and comes in gently: begun at
+        // full strength right at the foot, each clump left a hard line.
+        const TUCK = 6;
+        const start = at.base - TUCK;
         for (let j = 0; j < rows; j++) {
-          const fade = 1 - j / rows;
-          const y = at.base + j / dpr;
-          water.globalAlpha = alpha * fade * fade;
-          const dx = 1.4 * sway(y, t, y / h) + lean * j / dpr;
-          water.drawImage(l.canvas, 0, ch - 1 - j, cw, 1, (shoreX(at) + dx) * dpr, Math.round(at.base * dpr) + j, cw, 1);
+          const fade = 1 - j / rows, ramp = Math.min(1, j / (TUCK * dpr));
+          const y = start + j / dpr;
+          water.globalAlpha = alpha * fade * fade * ramp * ramp;
+          const dx = reflectSway(y, t) + lean * j / dpr;
+          const src = ch - 1 - j - Math.round(TUCK * dpr);
+          if (src < 0) break;
+          water.drawImage(l.canvas, 0, src, cw, 1, (shoreX(at) + dx) * dpr, Math.round(start * dpr) + j, cw, 1);
         }
+      }
+      water.globalAlpha = 1;
+    };
+
+    // The pine leans out over the water, so its crown shows in it: mirrored
+    // in the water's surface, fading as it goes deeper and wavering with it.
+    const PINE_REACH = 40;
+    const drawPineReflection = (t: number) => {
+      const ch = pine.canvas.height, top0 = PINE.base - ch / dpr; // its top, in the water's coordinates
+      const x0 = shoreX(PINE);
+      for (let j = 0; j < PINE_REACH * dpr; j++) {
+        const y = WATERLINE + j / dpr, depth = j / dpr / PINE_REACH;
+        const row = Math.round((2 * WATERLINE - y - top0) * dpr);
+        if (row < 0) break;
+        if (row >= ch) continue;
+        water.globalAlpha = (0.5 - 0.1 * night) * (1 - depth);
+        water.drawImage(pine.canvas, 0, row, pine.canvas.width, 1, (x0 + reflectSway(y, t)) * dpr, Math.round(WATERLINE * dpr) + j, pine.canvas.width, 1);
       }
       water.globalAlpha = 1;
     };
@@ -368,7 +410,7 @@ const images = {
 
     let w = 0, h = 0, dpr = 1;
     const boat = layer(), mirror = layer();
-    const dock = layer(), dockMirror = layer();
+    const dock = layer(), dockMirror = layer(), jettyMirror = layer();
     const figure = layer(), heavens = layer();
     const pine = layer(), hills = layer();
     const reeds = REED_CLUMPS.map(() => layer());
@@ -381,7 +423,11 @@ const images = {
     // Sizes everything for the lake's size and the screen's pixel density;
     // false when nothing changed, or while the lake has no size (hidden).
     const resize = () => {
-      const nd = Math.min(devicePixelRatio || 1, 2), nw = lake.clientWidth, nh = waterCanvas.clientHeight;
+      // The scene is laid out at its own size, 480px wide at most; a wider
+      // lake (see .lake in global.css) draws it larger by raising the pixel
+      // ratio, so every print is scaled once, sharply, to its larger size.
+      const k = Math.max(1, waterCanvas.clientWidth / SCENE_W);
+      const nd = Math.min(devicePixelRatio || 1, 2) * k, nw = waterCanvas.clientWidth / k, nh = waterCanvas.clientHeight / k;
       if (!nw || !nh || (nw === w && nh === h && nd === dpr)) return false;
       dpr = nd;
       w = nw;
@@ -491,6 +537,22 @@ const images = {
     const sway = (y: number, t: number, depth: number) =>
       (0.85 + 0.3 * wind) * (0.5 + 3.2 * depth) * Math.sin(y * 0.8 - t * 1.7 + 1.6 * Math.sin(y * 0.11 + t * 0.45));
 
+    // Reflections waver at under half the water's own pace: as quick as the
+    // ripples, the jetty, the man and the pine in the water looked restless.
+    const REFLECT_PACE = 0.45;
+    // How far a reflected row shifts sideways: long, soft undulations that
+    // grow a little with depth (the water's own quick sway, applied to a
+    // reflection, broke the piles and the man into zigzags).
+    const reflectSway = (y: number, t: number) =>
+      (0.35 + 0.9 * (y / h)) * (0.85 + 0.3 * wind) * Math.sin(y * 0.22 - t * REFLECT_PACE * 1.7 + 1.2 * Math.sin(y * 0.05 + t * 0.2));
+    // How far down any reflection runs, from the waterline, before it is gone.
+    const REFLECT_REACH = 46;
+    // The jetty's piles fade out over their last few px, at the waterline;
+    // the jetty and the man are mirrored about the line where that fading
+    // starts, so their reflections meet the piles with no gap.
+    const JETTY_TUCK = 2.5;
+    const MIRROR_LINE = WATERLINE - JETTY_TUCK;
+
     // One frame of the print, row by row, each row swayed and lifted a little.
     const drawWater = (image: HTMLImageElement, alpha: number, t: number) => {
       if (alpha <= 0) return;
@@ -579,7 +641,7 @@ const images = {
     };
 
     // The jetty upside down in the water, its piles wavering.
-    const drawDockReflection = (t: number, changed: boolean) => {
+    const drawDockReflection = (rc: CanvasRenderingContext2D, t: number, changed: boolean) => {
       const m = dockMirror.ctx, rows = dockMirror.canvas.height;
       if (changed) {
         m.setTransform(1, 0, 0, -1, 0, rows);
@@ -587,13 +649,37 @@ const images = {
         m.drawImage(dock.canvas, 0, 0);
         m.setTransform(1, 0, 0, 1, 0, 0);
       }
-      for (let j = 0; j < rows; j++) {
-        const fade = 1 - j / rows;
-        const y = WATERLINE + j / dpr;
-        water.globalAlpha = (0.22 - 0.04 * night) * fade * fade;
-        water.drawImage(dockMirror.canvas, 0, j, dockMirror.canvas.width, 1, (dockX + 1.4 * sway(y, t, y / h)) * dpr, Math.round(WATERLINE * dpr) + j, dockMirror.canvas.width, 1);
+      // Mirrored about a line a little above the waterline, where the piles
+      // fade into the water, and begun under their feet: so each pile runs
+      // straight on into its reflection, with no pale band between.
+      const start = MIRROR_LINE - JETTY_TUCK, skip = Math.round(JETTY_TUCK * dpr);
+      for (let j = 0; j + skip < rows; j++) {
+        const y = start + j / dpr;
+        const fade = 1 - (y - WATERLINE) / REFLECT_REACH;
+        if (fade <= 0) break;
+        const ramp = Math.min(1, j / skip);
+        rc.globalAlpha = (0.5 - 0.1 * night) * Math.min(1, fade) * ramp;
+        rc.drawImage(dockMirror.canvas, 0, j + skip, dockMirror.canvas.width, 1, (dockX + reflectSway(y, t)) * dpr, Math.round(start * dpr) + j, dockMirror.canvas.width, 1);
       }
-      water.globalAlpha = 1;
+      rc.globalAlpha = 1;
+    };
+
+    // The man upside down in the water, standing on the jetty's reflection:
+    // his feet are as far under the waterline as the deck is above it. It
+    // fades with depth exactly as the jetty's does, so the two read as one.
+    const drawFigureReflection = (rc: CanvasRenderingContext2D, t: number) => {
+      const figX = dockX + MAN.at - FOOT_X, figY = DECK - FOOT_Y;
+      const feet = figY + FOOT_Y; // his soles, in the water's coordinates
+      const top0 = 2 * MIRROR_LINE - JETTY_TUCK - feet; // where they show: the same mirror as the jetty's
+      const rows = Math.round(FOOT_Y * dpr);
+      for (let j = 0; j < rows; j++) {
+        const y = top0 + j / dpr, fade = Math.min(1, 1 - (y - WATERLINE) / REFLECT_REACH);
+        if (fade <= 0) break;
+        rc.globalAlpha = (0.5 - 0.1 * night) * fade;
+        rc.drawImage(figure.canvas, 0, rows - 1 - j, figure.canvas.width, 1,
+          (figX + reflectSway(y, t)) * dpr, Math.round(top0 * dpr) + j, figure.canvas.width, 1);
+      }
+      rc.globalAlpha = 1;
     };
 
     // The painter, from the jetty's mooring post to the boat's bow, sagging
@@ -655,21 +741,24 @@ const images = {
       top.drawImage(heavens.canvas, 0, 0);
     };
 
-    // The goose: now and then it flies over from right to left, above the
-    // hills, beating its wings slowly and rising a touch on each downstroke,
-    // gliding up and down a little as it goes.
+    // The goose: now and then it flies over from right to left on one
+    // straight line, climbing very gently, that runs through the middle of
+    // the sun or moon. Its wings beat slowly, and its body holds steady on
+    // the line (a bob with each beat and a wander up and down looked
+    // mechanical).
     const drawGeese = (t: number) => {
       if (t < GEESE.first) return;
       const k = GEESE.size / GEESE.frame.w; // CSS px per print px
       const flight = (w + GEESE.size + 40) / GEESE.speed;
       const since = (t - GEESE.first) % GEESE.every;
       if (since > flight) return;
-      const phase = (t / GEESE.beatTime) % 1;
-      const f = GEESE.beat[Math.floor(phase * GEESE.beat.length)];
-      const lift = 0.4 * Math.sin(phase * Math.PI * 2);
-      const x = w + 20 - since * GEESE.speed - GEESE.frame.beak[0] * k;
-      const y = GEESE.y + 2 * Math.sin(since * 0.3) - GEESE.frame.beak[1] * k - lift + SKY;
+      // its body's middle, on the line through the sun or moon's centre
+      const cx = w + 20 + GEESE.size / 2 - since * GEESE.speed;
+      const cy = SKY_BODY.y + GEESE.tilt * (cx - w * SKY_BODY.x);
+      const x = cx - (GEESE.frame.w / 2) * k, y = cy - (GEESE.frame.h / 2) * k + SKY;
       const fw = sharp.geese.width / GEESE.frames, fh = sharp.geese.height;
+      // one whole frame at a time (blending them flickered)
+      const f = GEESE.beat[Math.floor(((t / GEESE.beatTime) % 1) * GEESE.beat.length)];
       top.drawImage(sharp.geese, f * fw, 0, fw, fh, x * dpr, y * dpr, fw, fh);
     };
 
@@ -801,8 +890,7 @@ const images = {
       } else {
         moonUp = step(moonUp, 0, SKY_BODY.set * 0.6);
         if (nextMayRise) sunUp = step(sunUp, 1, SKY_BODY.rise);
-      }
-      const t = still.matches ? 0 : (now - start) / 1000;
+      }      const t = still.matches ? 0 : (now - start) / 1000;
       const flicker = 0.88 + 0.12 * Math.sin(t * 7.1) * Math.sin(t * 2.9 + 1);
       // The breeze off the lake, rising and falling in slow gusts.
       wind = Math.min(1, Math.max(0, 0.55 + 0.3 * Math.sin(t * 0.41) + 0.2 * Math.sin(t * 1.13 + 2) * Math.sin(t * 0.29)));
@@ -840,9 +928,31 @@ const images = {
       water.clearRect(0, 0, waterCanvas.width, waterCanvas.height);
       drawWater(img.lakeDay, 1 - night, t);
       drawWater(img.lakeNight, night, t);
-      drawDockReflection(t, dockChanged);
+      // The jetty and the man in the water, drawn apart and then cut away
+      // where the reed bed stands in front of them: the reeds hide that part
+      // of their reflection, and show their own there instead.
+      if (jettyMirror.canvas.width !== waterCanvas.width || jettyMirror.canvas.height !== waterCanvas.height) {
+        jettyMirror.canvas.width = waterCanvas.width;
+        jettyMirror.canvas.height = waterCanvas.height;
+      }
+      const jm = jettyMirror.ctx;
+      jm.globalCompositeOperation = "source-over";
+      jm.clearRect(0, 0, jettyMirror.canvas.width, jettyMirror.canvas.height);
+      drawDockReflection(jm, t, dockChanged);
+      drawFigureReflection(jm, t);
+      jm.globalCompositeOperation = "destination-out";
+      jm.globalAlpha = 1;
+      const bedL = (dockX + REED_BED[0]) * dpr, bedR = (dockX + REED_BED[1]) * dpr, soft = 10 * dpr;
+      const cut = jm.createLinearGradient(bedL, 0, bedL + soft, 0);
+      cut.addColorStop(0, "rgb(0 0 0 / 0)");
+      cut.addColorStop(1, "rgb(0 0 0 / 1)");
+      jm.fillStyle = cut;
+      jm.fillRect(bedL, 0, Math.max(soft, bedR - bedL), jettyMirror.canvas.height);
+      jm.globalCompositeOperation = "source-over";
+      water.drawImage(jettyMirror.canvas, 0, 0);
       paintShore();
       drawShoreReflection(t);
+      drawPineReflection(t);
       drawReflection(cx - BW / 2, wl, t);
       drawShine(t, sunUp, false);
       drawShine(t, moonUp, true);
@@ -855,10 +965,13 @@ const images = {
       drawHeavens();
       drawGeese(t); // nearer than the sun or moon, so it passes in front
       top.drawImage(dock.canvas, dockX * dpr, Math.round((WATERLINE - DOCK_H + SKY) * dpr));
-      // The man on the jetty, his front foot on the near edge of its deck.
-      const figX = Math.round(dockX + MAN.at - FOOT_X), figY = Math.round(DECK + 1.5 - FOOT_Y);
+      // The man on the jetty, his front foot planted on the near edge of its
+      // deck (a little into it, so his shoes cover the plank's top line).
+      // Placed in device pixels, as the jetty is: rounding in CSS pixels
+      // first lifted him off the planks when the lake is drawn larger.
+      const figX = dockX + MAN.at - FOOT_X, figY = DECK - FOOT_Y;
       paintFigure();
-      top.drawImage(figure.canvas, figX * dpr, (figY + SKY) * dpr);
+      top.drawImage(figure.canvas, Math.round(figX * dpr), Math.round((figY + SKY) * dpr));
       drawRope(postX, postY, bowX, bowY, ropeLength);
       drawReeds(t); // near us, in front of the jetty
       // (not snapped to whole pixels: it moves so slowly that it would step)

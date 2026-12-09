@@ -21,7 +21,7 @@ const { title } = Astro.props;
 		<link rel="alternate icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
-		<meta name="theme-color" content="#fdfdfc" />
+		<meta name="theme-color" content="#f5eedc" />
 		<script is:inline>
 			// Set the theme before first paint so the page never flashes the wrong one.
 			// Mirrors ThemeToggle.astro: follow the system, unless the visitor chose
@@ -35,7 +35,7 @@ const { title } = Astro.props;
 				} catch {}
 				const theme = saved === 'light' || saved === 'dark' ? saved : system;
 				document.documentElement.classList.toggle('dark', theme === 'dark');
-				document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#121212' : '#fdfdfc');
+				document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#121315' : '#f5eedc');
 			})();
 		</script>
 	</head>

@@ -48,22 +48,30 @@ const openSource = [
 	<section class="mt-10">
 		<h2 class="mb-2.5">Now</h2>
 		<ul class="dots space-y-[7px]">
-			<li>Leading engineering, product and design at <a href="https://tarfin.com" target="_blank" rel="noopener noreferrer">Tarfin</a>, since 2016</li>
+			<li>Leading engineering at <a href="https://tarfin.com" target="_blank" rel="noopener noreferrer">Tarfin</a></li>
 			<li>Building <a href="https://nullsql.com" target="_blank" rel="noopener noreferrer">Null</a> and <a href="https://mono.c4n.dev" target="_blank" rel="noopener noreferrer">Mono</a>, and <a href="https://regent.c4n.dev" target="_blank" rel="noopener noreferrer">Regent</a></li>
 		</ul>
 	</section>
 
 	<section class="mt-10">
 		<h2 class="mb-4">Products</h2>
-		<!-- From 768px up the three cards sit in one row, breaking out of the narrow text column. -->
-		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:grid-cols-3 md:relative md:left-1/2 md:-translate-x-1/2 md:w-[min(46rem,calc(100vw-3rem))]">
+		<!-- From 640px up the cards overlap like a fanned deck within the text column, Mono (the last) on top; a hovered card comes to the front. -->
+		<div class="project-stack">
+			<ProjectCard
+				name="Regent"
+				href="https://regent.c4n.dev"
+				icon={regentIcon}
+				platform="macOS"
+				motto="Machines for your agents."
+				description="Linux and macOS machines, ready in seconds."
+				accent="#7a5cf0"
+			/>
 			<ProjectCard
 				name="Null"
 				href="https://nullsql.com"
 				icon={nullIcon}
 				platform="macOS"
 				motto="SELECT * FROM answers;"
-				mottoMono
 				description="Ask in plain words, get the SQL and the results."
 				accent="#22c55e"
 			/>
@@ -75,15 +83,6 @@ const openSource = [
 				motto="Write it down. Let it go."
 				description="Your tasks and notes, kept safe and simple."
 				accent="#ff4f00"
-			/>
-			<ProjectCard
-				name="Regent"
-				href="https://regent.c4n.dev"
-				icon={regentIcon}
-				platform="macOS"
-				motto="Disposable machines for your agents."
-				description="Linux and macOS machines on your Mac, made and thrown away in seconds."
-				accent="#7a5cf0"
 			/>
 		</div>
 	</section>
